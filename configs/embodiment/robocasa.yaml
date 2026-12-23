@@ -1,0 +1,93 @@
+# @package _global_
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# RoboCasa PandaOmron hand-body state16 policy with raw OSC12 actions.
+offline_data:
+  root: ${paths.robocasa.data}
+  # Recorded episodes per task (uniform_anchors); with windows the windows file
+  # names the episodes.
+  expected_episodes: ???
+  # rubric_data's windows.json: the windows of each rollout episode, each naming
+  # its rubric (rubric_id) and goal. It supplies only anchors, rubric ids and
+  # goals; labels, future sensor records and audit fields never enter inference.
+  windows_path: ${paths.robocasa.windows}
+  # Sample a task uniformly, then one of its windows, with replacement.
+  # sampling=uniform_anchors (with windows_path=null) starts at every
+  # anchor_stride frames instead; its anchors name no rubric, so only a reward
+  # without rubrics (sparse) can score them.
+  sampling: windows
+  native_view_size: [256, 256]
+  tasks: ???
+
+world_model_env:
+  model:
+    image_size: [256, 256]
+
+env:
+  train:
+    env_type: robocasa
+    max_steps_per_rollout_epoch: 40
+    max_episode_steps: 0
+  eval:
+    # Simulator eval: the chunk budget of one episode, covering the longest
+    # task horizon (each task stops at its own; ArrangeBreadBasket is 4350).
+    max_steps_per_rollout_epoch: 4360
+    # The RoboCasa simulator (robocasa-eval install), with the reference
+    # evaluation protocol: target split, environment seed 7 after
+    # np.random.seed(7), consecutive resets, policy seed 0 per task, each
+    # task's own horizon, 20 actions per policy call.
+    simulator:
+      env_script: ${paths.robocasa.simulator}
+      split: target
+      seed: 7
+      numpy_seed: 7
+      policy_seed: 0
+      episodes: 50
+      replan_steps: 20
+      # null: the recipe's offline_data.tasks.
+      tasks: null
+      # Fixed-scene evaluation during training (rehearsal/rollout/evaluation.py,
+      # docs/simulator-evaluation.md): scenes 0..scenes_per_task-1 of every
+      # task, rebuilt from the scene cache. Task and scene number determine
+      # the episode seed. The slots_per_gpu simulators on each rollout GPU
+      # share a queue. A failed simulator reruns its episode,
+      # episode_attempts runs in all. render: last renders the cameras only on
+      # each chunk's last step (the policy's input, byte-identical to every).
+      scene_cache: ${paths.robocasa.scene_cache}
+      scenes_per_task: 50
+      slots_per_gpu: 8
+      episode_attempts: 3
+      render: last
+
+actor:
+  model:
+    # Native policy input is hand-body state16; output is raw OSC12.
+    model_path: ${paths.robocasa.policy}
+    action_dim: 12
+    openpi:
+      # OpenPI input -> camera; each is resize-with-padded to 224x224.
+      cameras:
+        observation/image: left
+        observation/wrist_image: wrist
+        observation/right_image: right
+      image_resolution: [224, 224]
+    # The critic can read three native views and the hand-body state.
+    critic:
+      views:
+        left: Left camera
+        right: Right camera
+        wrist: Wrist camera
+      image_size: [256, 256]
+      state_dim: 16

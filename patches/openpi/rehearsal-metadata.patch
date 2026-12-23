@@ -1,0 +1,52 @@
+REHEARSAL metadata for OpenPI: Transformers 5.19.0, no gym-aloha, SGLang's imageio floor, NumPy 2.
+
+diff --git a/packages/openpi-client/pyproject.toml b/packages/openpi-client/pyproject.toml
+index fba7b66..ff17142 100644
+--- a/packages/openpi-client/pyproject.toml
++++ b/packages/openpi-client/pyproject.toml
+@@ -5,7 +5,7 @@ requires-python = ">=3.7"
+ dependencies = [
+     "dm-tree>=0.1.8",
+     "msgpack>=1.0.5",
+-    "numpy>=1.22.4,<2.0.0",
++    "numpy>=1.22.4",
+     "pillow>=9.0.0",
+     "tree>=0.2.4",
+     "websockets>=11.0",
+diff --git a/pyproject.toml b/pyproject.toml
+index 784c662..05cd44a 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "openpi"
+-version = "0.1.0"
++version = "0.1.0+rehearsal.tf519.noaloha.c5dc4b9"
+ description = "Physical Intelligence open source repo"
+ readme = "README.md"
+ requires-python = ">=3.10"
+@@ -13,13 +13,12 @@ dependencies = [
+     "flatbuffers>=24.3.25",
+     "flax==0.10.2",
+     "fsspec[gcs]>=2024.6.0",
+-    "gym-aloha>=0.1.1",
+-    "imageio>=2.36.1",
++    "imageio>=2.36.0",
+     "jax[cuda12]==0.5.3",
+     "jaxtyping==0.2.36",
+     "lerobot",
+     "ml_collections==1.0.0",
+-    "numpy>=1.22.4,<2.0.0",
++    "numpy>=1.22.4",
+     "numpydantic>=1.6.6",
+     "opencv-python>=4.10.0.84",
+     "openpi-client",
+@@ -34,7 +33,7 @@ dependencies = [
+     "filelock>=3.16.1",
+     "beartype==0.19.0",
+     "treescope>=0.1.7",
+-    "transformers==4.53.2",
++    "transformers==5.19.0",
+     "rich>=14.0.0",
+     "polars>=1.30.0",
+     "chex==0.1.90",

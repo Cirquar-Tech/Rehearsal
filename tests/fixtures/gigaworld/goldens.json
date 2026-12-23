@@ -1,0 +1,366 @@
+{
+  "checkpoint_names": [
+    "patch_embedding.weight",
+    "patch_embedding.bias",
+    "condition_embedder.time_embedder.linear_1.weight",
+    "condition_embedder.time_embedder.linear_1.bias",
+    "condition_embedder.time_embedder.linear_2.weight",
+    "condition_embedder.time_embedder.linear_2.bias",
+    "condition_embedder.time_proj.weight",
+    "condition_embedder.time_proj.bias",
+    "condition_embedder.text_embedder.linear_1.weight",
+    "condition_embedder.text_embedder.linear_1.bias",
+    "condition_embedder.text_embedder.linear_2.weight",
+    "condition_embedder.text_embedder.linear_2.bias",
+    "blocks.0.scale_shift_table",
+    "blocks.0.attn1.to_q.weight",
+    "blocks.0.attn1.to_q.bias",
+    "blocks.0.attn1.to_k.weight",
+    "blocks.0.attn1.to_k.bias",
+    "blocks.0.attn1.to_v.weight",
+    "blocks.0.attn1.to_v.bias",
+    "blocks.0.attn1.to_out.0.weight",
+    "blocks.0.attn1.to_out.0.bias",
+    "blocks.0.attn1.norm_q.weight",
+    "blocks.0.attn1.norm_k.weight",
+    "blocks.0.attn2.to_q.weight",
+    "blocks.0.attn2.to_q.bias",
+    "blocks.0.attn2.to_k.weight",
+    "blocks.0.attn2.to_k.bias",
+    "blocks.0.attn2.to_v.weight",
+    "blocks.0.attn2.to_v.bias",
+    "blocks.0.attn2.to_out.0.weight",
+    "blocks.0.attn2.to_out.0.bias",
+    "blocks.0.attn2.norm_q.weight",
+    "blocks.0.attn2.norm_k.weight",
+    "blocks.0.norm2.weight",
+    "blocks.0.norm2.bias",
+    "blocks.0.ffn.net.0.proj.weight",
+    "blocks.0.ffn.net.0.proj.bias",
+    "blocks.0.ffn.net.2.weight",
+    "blocks.0.ffn.net.2.bias",
+    "blocks.1.scale_shift_table",
+    "blocks.1.attn1.to_q.weight",
+    "blocks.1.attn1.to_q.bias",
+    "blocks.1.attn1.to_k.weight",
+    "blocks.1.attn1.to_k.bias",
+    "blocks.1.attn1.to_v.weight",
+    "blocks.1.attn1.to_v.bias",
+    "blocks.1.attn1.to_out.0.weight",
+    "blocks.1.attn1.to_out.0.bias",
+    "blocks.1.attn1.norm_q.weight",
+    "blocks.1.attn1.norm_k.weight",
+    "blocks.1.attn2.to_q.weight",
+    "blocks.1.attn2.to_q.bias",
+    "blocks.1.attn2.to_k.weight",
+    "blocks.1.attn2.to_k.bias",
+    "blocks.1.attn2.to_v.weight",
+    "blocks.1.attn2.to_v.bias",
+    "blocks.1.attn2.to_out.0.weight",
+    "blocks.1.attn2.to_out.0.bias",
+    "blocks.1.attn2.norm_q.weight",
+    "blocks.1.attn2.norm_k.weight",
+    "blocks.1.norm2.weight",
+    "blocks.1.norm2.bias",
+    "blocks.1.ffn.net.0.proj.weight",
+    "blocks.1.ffn.net.0.proj.bias",
+    "blocks.1.ffn.net.2.weight",
+    "blocks.1.ffn.net.2.bias",
+    "norm_out.scale_shift_table",
+    "proj_out.weight",
+    "proj_out.bias",
+    "patch_long.weight",
+    "patch_long.bias",
+    "patch_mid.weight",
+    "patch_mid.bias",
+    "patch_short.weight",
+    "patch_short.bias",
+    "state_embedder.input_projection.weight",
+    "state_embedder.input_projection.bias",
+    "state_embedder.embodiment_embedding.weight",
+    "state_embedder.modality_embedding.weight",
+    "state_embedder.time_embedding.projection.weight",
+    "state_embedder.time_embedding.projection.bias",
+    "state_head.scale_shift_table",
+    "state_head.projection.weight",
+    "state_head.projection.bias"
+  ],
+  "derived": {
+    "embodiments": {
+      "dual_arm_eef": {
+        "action_dim": 20,
+        "camera_keys": [
+          "observation.images.cam_high",
+          "observation.images.cam_left_wrist",
+          "observation.images.cam_right_wrist"
+        ],
+        "datasets": {
+          "dual_arm": 1
+        },
+        "encoded_dim": 20,
+        "id": 1,
+        "id_of": 1,
+        "latent_size": [
+          4,
+          18
+        ],
+        "memory_shape": [
+          4,
+          8,
+          4,
+          18
+        ],
+        "reference_dim": 14,
+        "state_dim": 16,
+        "view_size": [
+          64,
+          96
+        ]
+      },
+      "robocasa_osc12": {
+        "action_dim": 12,
+        "camera_keys": [
+          "observation.images.left",
+          "observation.images.right",
+          "observation.images.wrist"
+        ],
+        "datasets": {},
+        "encoded_dim": 20,
+        "id": 0,
+        "id_of": 0,
+        "latent_size": [
+          4,
+          12
+        ],
+        "memory_shape": [
+          4,
+          8,
+          4,
+          12
+        ],
+        "reference_dim": 0,
+        "state_dim": 16,
+        "view_size": [
+          64,
+          64
+        ]
+      }
+    },
+    "temporal": [
+      5,
+      2,
+      7,
+      28
+    ]
+  },
+  "dit_config": {
+    "_class_name": "GigaWorldHeliosTransformer",
+    "attention_head_dim": 16,
+    "cross_attn_norm": true,
+    "eps": 1e-06,
+    "ffn_dim": 32,
+    "freq_dim": 16,
+    "gigaworld_memory_channels": 4,
+    "gigaworld_state_stream": {
+      "max_embodiments": 4,
+      "max_state_dim": 24,
+      "time_fourier_dim": 8,
+      "time_max_frequency": 1024.0,
+      "time_min_frequency": 1.0
+    },
+    "guidance_cross_attn": true,
+    "has_multi_term_memory_patch": true,
+    "in_channels": 16,
+    "is_amplify_history": false,
+    "num_attention_heads": 2,
+    "num_layers": 2,
+    "out_channels": 4,
+    "patch_size": [
+      1,
+      2,
+      2
+    ],
+    "qk_norm": "rms_norm_across_heads",
+    "rope_dim": [
+      6,
+      6,
+      4
+    ],
+    "rope_theta": 10000.0,
+    "text_dim": 8,
+    "text_len": 8,
+    "zero_history_timestep": true
+  },
+  "pipeline": {
+    "arms": {
+      "embodiment_id": 1,
+      "num_inference_steps": 3,
+      "seeds": [
+        21,
+        22
+      ],
+      "tasks": [
+        "stack the bowls",
+        "stack the bowls"
+      ]
+    },
+    "robocasa": {
+      "embodiment_id": 0,
+      "num_inference_steps": 3,
+      "seeds": [
+        11,
+        12
+      ],
+      "tasks": [
+        "open the drawer",
+        "close the lid"
+      ]
+    }
+  },
+  "prompts": [
+    [
+      "open the drawer",
+      "open the drawer"
+    ],
+    [
+      "  Pick   up\tthe  red\n\nblock  ",
+      "Pick up the red block"
+    ],
+    [
+      "Put the cup &amp;amp; the plate on the table &lt;now&gt;",
+      "Put the cup & the plate on the table <now>"
+    ],
+    [
+      "cafÃ© mojibake â€” fixed by ftfy",
+      "café mojibake — fixed by ftfy"
+    ],
+    [
+      "unicode: 日本語の指示　全角スペース",
+      "unicode: 日本語の指示 全角スペース"
+    ],
+    [
+      "",
+      ""
+    ],
+    [
+      " nbsp em space​ zero width",
+      "nbsp em space​ zero width"
+    ],
+    [
+      "Tab\tand\r\nnewlines",
+      "Tab and newlines"
+    ]
+  ],
+  "served": {
+    "arms": {
+      "group_request_ids": [
+        "arms-0",
+        "arms-1"
+      ],
+      "numerics": [
+        "allow_bf16_reduced_precision_reduction",
+        "allow_fp16_reduced_precision_reduction",
+        "cudnn_allow_tf32",
+        "cudnn_benchmark",
+        "cudnn_deterministic",
+        "matmul_allow_tf32"
+      ],
+      "stages": [
+        "GigaWorldConditionEncodeStage",
+        "GigaWorldDecodeStage",
+        "GigaWorldDenoiseStage",
+        "GigaWorldRequestStage",
+        "GigaWorldTextEncodingStage"
+      ]
+    },
+    "robocasa": {
+      "group_request_ids": [
+        "robocasa-0",
+        "robocasa-1",
+        "robocasa-2"
+      ],
+      "numerics": [
+        "allow_bf16_reduced_precision_reduction",
+        "allow_fp16_reduced_precision_reduction",
+        "cudnn_allow_tf32",
+        "cudnn_benchmark",
+        "cudnn_deterministic",
+        "matmul_allow_tf32"
+      ],
+      "stages": [
+        "GigaWorldConditionEncodeStage",
+        "GigaWorldDecodeStage",
+        "GigaWorldDenoiseStage",
+        "GigaWorldRequestStage",
+        "GigaWorldTextEncodingStage"
+      ]
+    },
+    "robocasa_next": {
+      "group_request_ids": [
+        "robocasa_next-0",
+        "robocasa_next-1",
+        "robocasa_next-2"
+      ],
+      "numerics": [
+        "allow_bf16_reduced_precision_reduction",
+        "allow_fp16_reduced_precision_reduction",
+        "cudnn_allow_tf32",
+        "cudnn_benchmark",
+        "cudnn_deterministic",
+        "matmul_allow_tf32"
+      ],
+      "stages": [
+        "GigaWorldConditionEncodeStage",
+        "GigaWorldDecodeStage",
+        "GigaWorldDenoiseStage",
+        "GigaWorldRequestStage",
+        "GigaWorldTextEncodingStage"
+      ]
+    },
+    "single": {
+      "group_request_ids": [
+        "single-0"
+      ],
+      "numerics": [
+        "allow_bf16_reduced_precision_reduction",
+        "allow_fp16_reduced_precision_reduction",
+        "cudnn_allow_tf32",
+        "cudnn_benchmark",
+        "cudnn_deterministic",
+        "matmul_allow_tf32"
+      ],
+      "stages": [
+        "GigaWorldConditionEncodeStage",
+        "GigaWorldDecodeStage",
+        "GigaWorldDenoiseStage",
+        "GigaWorldRequestStage",
+        "GigaWorldTextEncodingStage"
+      ]
+    }
+  },
+  "unipc_settings": {
+    "beta_end": 0.02,
+    "beta_schedule": "linear",
+    "beta_start": 0.0001,
+    "disable_corrector": [],
+    "dynamic_thresholding_ratio": 0.995,
+    "final_sigmas_type": "zero",
+    "flow_shift": 5.0,
+    "lower_order_final": true,
+    "num_train_timesteps": 1000,
+    "predict_x0": true,
+    "prediction_type": "flow_prediction",
+    "rescale_betas_zero_snr": false,
+    "sample_max_value": 1.0,
+    "solver_order": 2,
+    "solver_p": null,
+    "solver_type": "bh2",
+    "steps_offset": 0,
+    "thresholding": false,
+    "timestep_spacing": "linspace",
+    "use_beta_sigmas": false,
+    "use_exponential_sigmas": false,
+    "use_flow_sigmas": true,
+    "use_karras_sigmas": false
+  }
+}

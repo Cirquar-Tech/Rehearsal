@@ -1,0 +1,6 @@
+# The trainer's options (rehearsal/training/actor.py, rehearsal/training/fsdp.py).
+sharding_strategy: full_shard
+# Recompute activations in the backward pass to save memory.
+gradient_checkpointing: false
+# Free gathered parameters after each unit's forward (full_shard only).
+reshard_after_forward: true

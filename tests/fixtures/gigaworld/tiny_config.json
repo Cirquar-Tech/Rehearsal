@@ -1,0 +1,769 @@
+{
+  "controls": [
+    {
+      "camera_keys": [
+        "observation.images.left",
+        "observation.images.right",
+        "observation.images.wrist"
+      ],
+      "id": 0,
+      "render": {
+        "axis_length": 0.15,
+        "axis_width": 2,
+        "cameras": [
+          {
+            "fovy_degrees": 60.0,
+            "name": "left",
+            "parent": "base",
+            "position": [
+              -0.5,
+              0.35,
+              1.05
+            ],
+            "quaternion_wxyz": [
+              0.55623853,
+              0.29935253,
+              -0.37678665,
+              -0.6775092
+            ]
+          },
+          {
+            "fovy_degrees": 60.0,
+            "name": "right",
+            "parent": "base",
+            "position": [
+              -0.5,
+              -0.35,
+              1.05
+            ],
+            "quaternion_wxyz": [
+              0.6775091886520386,
+              0.3767866790294647,
+              -0.2993525564670563,
+              -0.55623859167099
+            ]
+          },
+          {
+            "fovy_degrees": 75.0,
+            "name": "wrist",
+            "parent": "hand",
+            "position": [
+              0.05,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              0.0,
+              0.707107,
+              0.707107,
+              0.0
+            ]
+          }
+        ],
+        "disc_closed_level": 0.145,
+        "disc_open_level": 0.557,
+        "disc_radius": 0.115,
+        "disc_rgb": [
+          255,
+          125,
+          0
+        ],
+        "dot_radius": 0.021,
+        "flow_depth": 1.5,
+        "flow_saturation": 64.0,
+        "flow_value_max": 0.6,
+        "gains": {
+          "arm_position": 0.2,
+          "arm_rotation": 0.25,
+          "base_xy": [
+            [
+              0.025,
+              0.001
+            ],
+            [
+              -0.002,
+              0.03
+            ]
+          ],
+          "base_yaw": 0.06
+        },
+        "ray_depth": 0.5,
+        "ray_mask_fraction": 0.2,
+        "renderer": "gigaworld_robocasa_control",
+        "size": 64,
+        "supersample": 2
+      }
+    },
+    {
+      "camera_keys": [
+        "observation.images.cam_high",
+        "observation.images.cam_left_wrist",
+        "observation.images.cam_right_wrist"
+      ],
+      "id": 1,
+      "render": {
+        "arms": [
+          {
+            "disc_rgb": [
+              0,
+              125,
+              255
+            ],
+            "frame_position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_quaternion_wxyz": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gripper_closed": 0.0,
+            "gripper_column": 9,
+            "gripper_open": 1.0,
+            "name": "left"
+          },
+          {
+            "disc_rgb": [
+              255,
+              125,
+              0
+            ],
+            "frame_position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_quaternion_wxyz": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gripper_closed": 0.0,
+            "gripper_column": 19,
+            "gripper_open": 1.0,
+            "name": "right"
+          }
+        ],
+        "axis_length": 0.15,
+        "axis_width": 2,
+        "cameras": [
+          {
+            "fovx_degrees": 90.0,
+            "fovy_degrees": 74.0,
+            "name": "cam_high",
+            "parent": "rig",
+            "position": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              -0.5,
+              -0.5
+            ]
+          },
+          {
+            "fovx_degrees": 80.0,
+            "fovy_degrees": 64.0,
+            "name": "cam_left_wrist",
+            "parent": "left",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "fovx_degrees": 80.0,
+            "fovy_degrees": 64.0,
+            "name": "cam_right_wrist",
+            "parent": "right",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "disc_closed_level": 0.145,
+        "disc_open_level": 0.557,
+        "disc_radius": 0.115,
+        "dot_radius": 0.021,
+        "height": 64,
+        "ray_axes": [
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "ray_depth": 0.5,
+        "ray_mask_fraction": 0.2,
+        "renderer": "gigaworld_fixed_base_arms",
+        "supersample": 2,
+        "width": 96
+      }
+    }
+  ],
+  "embodiments": {
+    "capacity": 4,
+    "embodiments": [
+      {
+        "action": {
+          "convention": "OSC inputs after each frame.",
+          "dim": 12,
+          "fields": [
+            {
+              "description": "",
+              "name": "eef_delta_position",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": ""
+            },
+            {
+              "description": "",
+              "name": "eef_delta_rotation",
+              "rotation": null,
+              "size": 3,
+              "start": 3,
+              "unit": ""
+            },
+            {
+              "description": "",
+              "name": "gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 6,
+              "unit": ""
+            },
+            {
+              "description": "",
+              "name": "base",
+              "rotation": null,
+              "size": 4,
+              "start": 7,
+              "unit": ""
+            },
+            {
+              "description": "",
+              "name": "mode",
+              "rotation": null,
+              "size": 1,
+              "start": 11,
+              "unit": ""
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              -0.3,
+              -0.25,
+              -0.2,
+              -0.15,
+              -0.1,
+              -0.05,
+              0.0,
+              0.05,
+              0.1,
+              0.15,
+              0.2,
+              0.25
+            ],
+            "std": [
+              0.2,
+              0.24,
+              0.28,
+              0.32,
+              0.36,
+              0.4,
+              0.44,
+              0.48,
+              0.52,
+              0.56,
+              0.6,
+              0.64
+            ]
+          },
+          "source": {
+            "adapter": {
+              "feature_key": "action",
+              "kind": "direct_feature"
+            }
+          }
+        },
+        "chunk_anchor": null,
+        "dataset": "robocasa_osc12",
+        "fps": 20.0,
+        "id": 0,
+        "name": "robocasa_osc12",
+        "state": {
+          "convention": "Base-frame EEF pose, world base pose, finger joints.",
+          "dim": 16,
+          "fields": [
+            {
+              "description": "",
+              "name": "eef_position_base",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "eef_orientation_base",
+              "rotation": "quaternion_xyzw",
+              "size": 4,
+              "start": 3,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "base_position_world",
+              "rotation": null,
+              "size": 3,
+              "start": 7,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "base_orientation_world",
+              "rotation": "quaternion_xyzw",
+              "size": 4,
+              "start": 10,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "gripper_qpos",
+              "rotation": null,
+              "size": 2,
+              "start": 14,
+              "unit": "meter"
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              -0.2,
+              -0.15,
+              -0.1,
+              -0.05,
+              0.0,
+              0.05,
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4,
+              0.45,
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75
+            ],
+            "std": [
+              0.2,
+              0.24,
+              0.28,
+              0.32,
+              0.36,
+              0.4,
+              0.44,
+              0.48,
+              0.52,
+              0.56,
+              0.6,
+              0.64,
+              0.68,
+              0.72,
+              0.76,
+              0.8,
+              0.84,
+              0.88,
+              0.92,
+              0.96
+            ]
+          },
+          "source": {
+            "statistics_kind": "train_rows_meanstd"
+          }
+        },
+        "state_prompt": "State schema robocasa_osc12. Fixture prompt.",
+        "timing": "fixed_fps",
+        "visual": {
+          "cameras": [
+            {
+              "camera_key": "observation.images.left",
+              "description": "The observation.images.left view.",
+              "dropout_protected": true
+            },
+            {
+              "camera_key": "observation.images.right",
+              "description": "The observation.images.right view.",
+              "dropout_protected": false
+            },
+            {
+              "camera_key": "observation.images.wrist",
+              "description": "The observation.images.wrist view.",
+              "dropout_protected": false
+            }
+          ],
+          "per_view_resize": [
+            64,
+            64
+          ],
+          "source_resolution": null,
+          "training_resolution_buckets": [
+            [
+              64,
+              64
+            ]
+          ]
+        }
+      },
+      {
+        "action": {
+          "convention": "Chunk-anchored commanded EEF targets, left arm first.",
+          "dim": 20,
+          "fields": [
+            {
+              "description": "",
+              "name": "left_position",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "left_rotation",
+              "rotation": null,
+              "size": 6,
+              "start": 3,
+              "unit": "rotation_6d"
+            },
+            {
+              "description": "",
+              "name": "left_gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 9,
+              "unit": "ratio"
+            },
+            {
+              "description": "",
+              "name": "right_position",
+              "rotation": null,
+              "size": 3,
+              "start": 10,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "right_rotation",
+              "rotation": null,
+              "size": 6,
+              "start": 13,
+              "unit": "rotation_6d"
+            },
+            {
+              "description": "",
+              "name": "right_gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 19,
+              "unit": "ratio"
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              -0.5,
+              -0.45,
+              -0.4,
+              -0.35,
+              -0.3,
+              -0.25,
+              -0.2,
+              -0.15,
+              -0.1,
+              -0.05,
+              0.0,
+              0.05,
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4,
+              0.45
+            ],
+            "std": [
+              0.2,
+              0.24,
+              0.28,
+              0.32,
+              0.36,
+              0.4,
+              0.44,
+              0.48,
+              0.52,
+              0.56,
+              0.6,
+              0.64,
+              0.68,
+              0.72,
+              0.76,
+              0.8,
+              0.84,
+              0.88,
+              0.92,
+              0.96
+            ]
+          },
+          "source": {
+            "adapter": {
+              "feature_key": "action",
+              "kind": "direct_feature"
+            },
+            "normalization_provenance": {
+              "kind": "chunk_anchor_train_clip_sample_meanstd"
+            }
+          }
+        },
+        "chunk_anchor": {
+          "anchor": "last_condition_frame",
+          "arm_names": [
+            "left",
+            "right"
+          ],
+          "format": "absolute_eef_geometry"
+        },
+        "dataset": "dual_arm",
+        "fps": 20.0,
+        "id": 1,
+        "name": "dual_arm_eef",
+        "state": {
+          "convention": "EEF xyz, quaternion wxyz and gripper per arm.",
+          "dim": 16,
+          "fields": [
+            {
+              "description": "",
+              "name": "left_eef_position",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "left_eef_orientation",
+              "rotation": "quaternion_wxyz",
+              "size": 4,
+              "start": 3,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "left_gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 7,
+              "unit": "ratio"
+            },
+            {
+              "description": "",
+              "name": "right_eef_position",
+              "rotation": null,
+              "size": 3,
+              "start": 8,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "right_eef_orientation",
+              "rotation": "quaternion_wxyz",
+              "size": 4,
+              "start": 11,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "right_gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 15,
+              "unit": "ratio"
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              0.0,
+              0.05,
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4,
+              0.45,
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "std": [
+              0.2,
+              0.24,
+              0.28,
+              0.32,
+              0.36,
+              0.4,
+              0.44,
+              0.48,
+              0.52,
+              0.56,
+              0.6,
+              0.64,
+              0.68,
+              0.72,
+              0.76,
+              0.8,
+              0.84,
+              0.88,
+              0.92,
+              0.96
+            ]
+          },
+          "source": {
+            "statistics_kind": "command_state_train_meanstd"
+          }
+        },
+        "state_prompt": "State schema dual_arm_eef. Fixture prompt.",
+        "timing": "fixed_fps",
+        "visual": {
+          "cameras": [
+            {
+              "camera_key": "observation.images.cam_high",
+              "description": "The observation.images.cam_high view.",
+              "dropout_protected": true
+            },
+            {
+              "camera_key": "observation.images.cam_left_wrist",
+              "description": "The observation.images.cam_left_wrist view.",
+              "dropout_protected": false
+            },
+            {
+              "camera_key": "observation.images.cam_right_wrist",
+              "description": "The observation.images.cam_right_wrist view.",
+              "dropout_protected": false
+            }
+          ],
+          "per_view_resize": [
+            64,
+            96
+          ],
+          "source_resolution": null,
+          "training_resolution_buckets": [
+            [
+              64,
+              96
+            ]
+          ]
+        }
+      }
+    ],
+    "max_action_dim": 32,
+    "max_state_dim": 24
+  },
+  "model": {
+    "state_stream": {
+      "max_embodiments": 4,
+      "max_state_dim": 24,
+      "time_fourier_dim": 8,
+      "time_max_frequency": 1024.0,
+      "time_min_frequency": 1.0
+    },
+    "text_encoder": {
+      "name": "umt5-xxl"
+    },
+    "transformer": {
+      "attention_head_dim": 16,
+      "eps": 1e-06,
+      "ffn_dim": 32,
+      "freq_dim": 16,
+      "in_channels": 16,
+      "memory_channels": 4,
+      "num_attention_heads": 2,
+      "num_layers": 2,
+      "out_channels": 4,
+      "patch_size": [
+        1,
+        2,
+        2
+      ],
+      "rope_dim": [
+        6,
+        6,
+        4
+      ],
+      "rope_theta": 10000.0,
+      "text_dim": 8
+    },
+    "vae": {
+      "name": "Wan2.2_VAE"
+    }
+  },
+  "temporal": {
+    "condition_states": 3,
+    "fps": 20.0,
+    "max_text_tokens": 8,
+    "memory_long": 4,
+    "memory_mid": 2,
+    "memory_short": 1,
+    "prediction_frames": 4
+  },
+  "version": 1
+}

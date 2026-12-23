@@ -1,0 +1,38 @@
+# @package _global_
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Small batches for component tests. The test selects the four config groups.
+defaults:
+  - /base
+  - /reward_model: null
+  - /algorithm: null
+  - _self_
+
+runner:
+  logger:
+    experiment_name: test
+
+cluster:
+  num_nodes: 1
+
+algorithm:
+  rollout_epoch: 4
+
+world_model_env:
+  total_num_envs: 4
+
+actor:
+  global_batch_size: 8
+  micro_batch_size: 2

@@ -1,0 +1,74 @@
+-c runtime.constraints
+-r qwen_fastpath.in
+
+# OpenPI and openpi-client are built from the pinned source plus REHEARSAL's
+# metadata patch by scripts/install.sh. LeRobot stays pinned to the
+# revision used by the validated OpenPI runtime.
+lerobot @ git+https://github.com/huggingface/lerobot.git@0cf864870cf29f4738d3ade893e6fd13fbd7cdb5
+
+accelerate
+deepspeed==0.18.4
+einops
+ftfy
+gymnasium
+huggingface-hub
+imageio[ffmpeg]
+matplotlib==3.10.8
+modelscope
+nvidia-ml-py==13.590.48
+opencv-python
+pandas
+peft>=0.17.0
+pillow
+protobuf
+pyarrow
+qwen-vl-utils
+ray[default]==2.55.0
+# Asynchronous inference transport and the WM HTTP server.
+aiohttp
+safetensors
+seaborn
+sentencepiece
+timm
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.19.0
+# Serves the world models (SGLang Diffusion) and the reward models (SGLang).
+# sglang.multimodal_gen requires peft>=0.17 at import without declaring it.
+sglang[diffusion]==0.5.22
+
+# Native Cosmos3 conditioning and FlashAttention 3 for its variable-length attention (Hopper
+# GPUs; the abi3 cu130 build from PyTorch's index, validated with torch 2.14.1).
+attrs
+av
+cattrs
+diffusers
+filelock
+h5py
+hydra-core
+iopath
+loguru
+msgpack
+obstore
+omegaconf
+pydantic
+pytz
+scipy
+termcolor
+tyro
+websockets
+webdataset
+braceexpand
+boto3
+flash-attn-3 @ https://download.pytorch.org/whl/cu130/flash_attn_3-3.0.1-cp310-abi3-manylinux_2_28_x86_64.whl
+wandb==0.19.11
+
+# Utilities resolved with the model stack, at the versions every validated
+# runtime used.
+PyYAML
+cloudpickle==3.1.2
+filelock==3.18.0
+future==1.0.0
+tensorboard==2.19.0
+termcolor==3.1.0
+tqdm==4.67.1

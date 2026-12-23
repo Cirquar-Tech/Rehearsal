@@ -1,0 +1,49 @@
+# @package reward_model
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Supply the external protocol YAML for this checkpoint. It defines the
+# input views, prompt, answer tokens and frame selection (docs/rewards.md).
+type: sparse
+protocol: ???
+model:
+  path: ???
+# Served by SGLang servers in this environment, launched on rollout worker
+# GPUs unless server.urls names running ones (rehearsal/rewards/sglang/config.py).
+server:
+  # Running servers (http(s) URLs) to score with instead; null launches them.
+  urls: null
+  # GPUs one launched server spans: its pipeline stages
+  # (options.engine_args.pp_size), one per rollout GPU of a group.
+  gpus_per_server: 1
+  options:
+    chunked_prefill_size: 8192
+    # One-token sparse scoring needs no CUDA graphs.
+    cuda_graph: false
+    # Set to true to release model weights along with the KV cache and CUDA graphs
+    # between rollouts.
+    release_weights: false
+    timeout_seconds: 900
+    # Use snake_case SRT option names. The launcher owns model, ports and
+    # GPU layout. Only pp_size may vary, matching gpus_per_server.
+    engine_args:
+      dtype: bfloat16
+      random_seed: 42
+# Concurrent frame samples per server, each with all its views.
+inference_micro_batch_size: 20
+max_length: 2048
+# A frame succeeds when its success probability reaches this; the last reward
+# slot of a chunk is its 0/1 success (binary) or the best frame's probability.
+success_threshold: 0.5
+reward: binary

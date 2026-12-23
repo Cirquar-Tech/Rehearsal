@@ -1,0 +1,55 @@
+# @package reward_model
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Supply a protocol YAML matching the checkpoint, rubrics and windows.
+# Only the RoboDojo toy selects a bundled protocol (docs/rewards.md).
+type: rubric
+model:
+  path: ???
+# Served by SGLang servers in this environment, launched on rollout worker
+# GPUs unless server.urls names running ones (rehearsal/rewards/sglang/config.py).
+server:
+  # Running servers (http(s) URLs) to score with instead; null launches them.
+  urls: null
+  # GPUs one launched server spans: its pipeline stages
+  # (options.engine_args.pp_size), one per rollout GPU of a group.
+  gpus_per_server: 1
+  options:
+    chunked_prefill_size: 8192
+    # Rubric generation of long answers decodes with CUDA graphs.
+    cuda_graph: true
+    # Set to true to release model weights along with the KV cache and CUDA graphs
+    # between rollouts.
+    release_weights: false
+    timeout_seconds: 900
+    # Use snake_case SRT option names. The launcher owns model, ports and
+    # GPU layout. Only pp_size may vary, matching gpus_per_server.
+    engine_args:
+      dtype: bfloat16
+      random_seed: 42
+protocol: ???
+# The embodiment's rubric file; each window names its rubric
+# (offline_data.sampling=windows).
+rubrics_path: ???
+# Hard criteria weigh 1; soft criteria this much.
+soft_weight: 0.5
+# Divide each window's reward by its rubric's full-marks reward (every
+# criterion active at its best score), so every rubric scores in [0, 1].
+normalize_reward: false
+# Windows per request to a server; the server's KV pool holds this many prompts
+# of max_length.
+inference_micro_batch_size: 4
+max_new_tokens: 2048
+max_length: 32768

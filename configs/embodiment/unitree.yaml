@@ -1,0 +1,57 @@
+# @package _global_
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Each task names an archive of Unitree G1-D recordings.
+offline_data:
+  root: ${paths.unitree.data}
+  tasks: ???
+  image_size: ${world_model_env.model.image_size}
+
+world_model:
+  num_images_in_input: 4
+  visualization:
+    fps: 20
+
+world_model_env:
+  model:
+    image_size: [240, 320]
+
+env:
+  train:
+    env_type: unitree
+    max_episode_steps: 0
+    max_steps_per_rollout_epoch: 40
+
+actor:
+  model:
+    model_path: ${paths.unitree.policy}
+    action_dim: 19
+    openpi:
+      # The policy predicts a lift hold label last. Only the first 18 commands
+      # drive the WM and contribute to chunk log-probabilities.
+      action_env_dim: 18
+      cameras:
+        observation/image: head_left
+        observation/wrist_image: wrist_left
+        observation/extra_view_image: wrist_right
+      image_resolution: [224, 224]
+    critic:
+      views:
+        head_left: Left head camera
+        head_right: Right head camera
+        wrist_left: Left wrist camera
+        wrist_right: Right wrist camera
+      image_size: [240, 320]
+      state_dim: 19

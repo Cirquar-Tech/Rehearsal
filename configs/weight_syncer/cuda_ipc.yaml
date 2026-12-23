@@ -1,0 +1,7 @@
+# Actor-to-rollout weight sync over CUDA IPC (rehearsal/training/weight_sync.py).
+# Every rollout rank must share its GPU with the actor rank it syncs from;
+# `type: tensors` (tensors.yaml) syncs other placements.
+type: cuda_ipc
+cuda_ipc:
+  # Bytes gathered and shared per round; the actor holds this much extra GPU memory while syncing.
+  bucket_size: 1073741824 # 1 GiB

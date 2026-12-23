@@ -1,0 +1,25 @@
+model_type: openpi
+model_path: /your/path/openpi
+
+num_action_chunks: 20
+num_steps: 5
+action_dim: 7
+
+# Enable a separate critic independently of the advantage function.
+add_value_head: false
+critic: null
+# OpenPI config for this embodiment, a built-in name or package.module:config.
+embodiment: ???
+# Optional overrides for the selected OpenPI data config.
+openpi_data: null
+
+openpi:
+  # Only these leading action channels contribute to log-probabilities.
+  action_env_dim: ${actor.model.action_dim}
+  noise_level: 0.5
+  # Training samples one stochastic step. Evaluation denoises deterministically.
+  noise_method: flow_sde
+  train_expert_only: true
+  discrete_state_input: true
+  # Keep the last denoising step deterministic.
+  ignore_last: true

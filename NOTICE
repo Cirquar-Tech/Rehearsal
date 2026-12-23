@@ -1,0 +1,35 @@
+Rehearsal
+Copyright 2026 Cirquar Technologies
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It includes software developed by third parties, as recorded below and in
+THIRD_PARTY_NOTICES.md; per-file provenance is recorded in docs/PROVENANCE.md.
+Files that include third-party code say so in their header, retain the
+original copyright notices of that code (Apache License 2.0, section 4(c)) and
+state that they were modified (section 4(b)).
+
+Upstream components:
+
+  * openpi (https://github.com/Physical-Intelligence/openpi), installed from a
+    fork (see THIRD_PARTY_NOTICES.md) — licensed under the Apache License,
+    Version 2.0, and subject to the Gemma Terms of Use for Gemma-derived
+    components.  rehearsal/policies/openpi/pi0_compat.py and transformers5_compat.py
+    include openpi code and identify it in their headers.
+
+  * Transformers (https://github.com/huggingface/transformers) —
+    Copyright Google Inc. and the HuggingFace Inc. team, Apache License 2.0.
+    rehearsal/policies/openpi/transformers5_compat.py keeps that notice.
+
+  * Saros includes diffusion components derived from DiffSynth-Studio
+    (https://github.com/modelscope/DiffSynth-Studio), Apache License 2.0.
+    GigaWorld follows the architecture and parameter layout of GigaWorld-1
+    by the GigaWorld Team and The HuggingFace Team, Apache License 2.0.
+
+  * The standalone test helpers adapt code from SGLang, Apache License 2.0.
+    Copyright 2023-2024 SGLang Team.
+
+  * Cosmos conditioning utilities adapted from NVIDIA cosmos-framework.
+    Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. OpenMDW-1.1.
+    See licenses/LICENSE-OpenMDW-1.1.txt and licenses/NOTICE-cosmos-framework.txt.
+
+Licence texts are reproduced in the licenses/ directory.

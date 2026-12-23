@@ -1,0 +1,37 @@
+# @package _global_
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# GigaWorld encodes four 20-frame clips before the anchor.
+offline_data:
+  history_frames: 80
+world_model:
+  inference_micro_batch_size: 8
+world_model_env:
+  model:
+    model_type: gigaworld
+    # A built-in name or a package.module:attribute holding a GigaWorldEmbodiment.
+    embodiment: ???
+    # Name or dataset in gigaworld_config.json.
+    domain: ???
+    assets_dir: ${paths.robocasa.gigaworld_assets}
+    num_inference_steps: 20
+    seed: 0
+    state_transform: null
+    serving:
+      batching_delay_ms: 50.0
+      reply_timeout_s: 1800.0
+      release_memory: true
+      compile: true
+      warmup: true

@@ -1,0 +1,4 @@
+-c runtime.constraints
+pre-commit
+pytest
+ruff==0.16.4

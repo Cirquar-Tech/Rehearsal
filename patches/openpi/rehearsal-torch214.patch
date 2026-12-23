@@ -1,0 +1,23 @@
+OpenPI for the wan runtime: torch 2.14.1, applied after rehearsal-metadata.patch.
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 706cf6f..e1540ff 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "openpi"
+-version = "0.1.0+rehearsal.tf519.noaloha.c5dc4b9"
++version = "0.1.0+rehearsal.tf519.noaloha.torch214.c5dc4b9"
+ description = "Physical Intelligence open source repo"
+ readme = "README.md"
+ requires-python = ">=3.10"
+@@ -25,7 +25,7 @@ dependencies = [
+     "orbax-checkpoint==0.11.13",
+     "pillow>=11.0.0",
+     "sentencepiece>=0.2.0",
+-    "torch==2.7.1",
++    "torch==2.14.1",
+     "tqdm-loggable>=0.2",
+     "typing-extensions>=4.12.2",
+     "tyro>=0.9.5",

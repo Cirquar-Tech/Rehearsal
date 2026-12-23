@@ -1,0 +1,77 @@
+# Reproducible dependency resolution for the wan runtime: OpenPI, Saros and the
+# reward models resolve together on torch 2.14.1 / CUDA 13 with SGLang 0.5.22,
+# which serves both the world model and the reward models. SGLang's pins win
+# where they conflict with REHEARSAL's (tokenizers, numba, opencv, av, diffusers,
+# imageio, peft); causal-conv1d is built from source by scripts/install.sh.
+ray==2.55.0
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.19.0
+triton==3.8.0
+flash-linear-attention==0.5.2
+fla-core==0.5.2
+causal-conv1d==1.7.0
+numpy==2.2.6
+hydra-core==1.3.2
+omegaconf==2.3.0
+setuptools>=77.0.3
+
+# OpenPI/LeRobot resolution carried forward from the pinned OpenPI revision,
+# except for the Hugging Face runtime upgraded for native Qwen3.5 support.
+augmax==0.4.1
+av==16.1.0
+cmake==4.0.2
+# LeRobot v3.0 parquet stores `List` features, which datasets 3.x cannot read.
+datasets==4.8.5
+deepdiff==8.5.0
+diffusers==0.37.0
+einops==0.8.2
+equinox==0.12.2
+flask==3.1.1
+fsspec==2025.3.0
+gcsfs==2025.3.0
+gdown==5.2.0
+# LeRobot pins gymnasium exactly and states upstream that 1.x does not work yet.
+# Nothing else here needs a newer one: REHEARSAL's own wrappers only touch
+# gym.Wrapper and gym.Env, unchanged across 0.29 and 1.x.
+gymnasium==0.29.1
+h5py==3.13.0
+huggingface-hub==1.33.0
+imageio==2.36.0
+numba==0.65.1
+numpydantic==1.6.9
+# Both builds are pinned: the full one came with the removed LIBERO stack and
+# LeRobot asks for the headless one. Every validated runtime had both, and
+# install order decides which cv2 wins; dropping one needs a fresh install to
+# validate.
+opencv-python==4.10.0.84
+opencv-python-headless==4.10.0.84
+packaging==25.0
+pandas==2.2.3
+pillow==11.2.1
+polars==1.30.0
+pyarrow==26.0.0
+pymunk==7.0.0
+pynput==1.8.1
+pyzmq==26.4.0
+rerun-sdk==0.23.1
+rich==14.0.0
+safetensors==0.8.0
+scipy==1.15.3
+sentencepiece==0.2.1
+tokenizers==0.23.2
+torchcodec==0.17.0
+treescope==0.1.9
+tyro==0.9.22
+wandb==0.19.11
+zarr==3.0.8
+sglang==0.5.22
+sglang-kernel==0.4.9
+flashinfer-python==0.7.1
+cuda-tile==1.6.0rc5
+peft==0.21.2
+flash-attn-4==4.0.0b36
+# Cosmos3 inference dependencies.
+webdataset==1.0.2
+braceexpand==0.1.7
+boto3==1.40.61

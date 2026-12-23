@@ -1,0 +1,132 @@
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Where data and frozen models live. Every path below is built from two roots,
+# data_root and model_root (REHEARSAL_DATA_ROOT, REHEARSAL_MODEL_ROOT; the
+# launcher defaults them to data/ and models/ in this repository), in the
+# layout docs/assets.md describes. Point a single entry elsewhere with a Hydra
+# override (paths.robocasa.policy=/your/path/policy). For another layout, add
+# paths/<name>.yaml with the same keys and select it with paths=<name>.
+data_root: ${oc.env:REHEARSAL_DATA_ROOT,data}
+model_root: ${oc.env:REHEARSAL_MODEL_ROOT,models}
+
+# Saros (Wan 2.2, Diffusers layout) component directories shared by every embodiment.
+wan:
+  vae: ${paths.model_root}/wan2.2/vae
+  text_encoder: ${paths.model_root}/wan2.2/text_encoder
+  tokenizer: ${paths.model_root}/wan2.2/tokenizer
+
+robocasa:
+  # LeRobot v3 rollout episodes for RoboCasa, and the reward
+  # windows, training windows and rubrics over them.
+  data: ${paths.data_root}/robocasa/rollout
+  windows: ${paths.data_root}/robocasa/rubric/windows.json
+  windows_train: ${paths.data_root}/robocasa/rubric/windows_train.json
+  rubrics: ${paths.data_root}/robocasa/rubric/rubrics.json
+  # The recorded scenes of the rollout data, for fixed-scene simulator evaluation.
+  scene_cache: ${paths.data_root}/robocasa/scene_cache
+  # The RoboCasa simulator install's environment script; only simulator
+  # evaluation reads it.
+  simulator: ${paths.model_root}/robocasa/simulator/env.sh
+  policy: ${paths.model_root}/robocasa/policy
+  world_model: ${paths.model_root}/robocasa/saros/model.safetensors
+  saros_config: ${paths.model_root}/robocasa/saros/saros_config.json
+  vae: ${paths.wan.vae}
+  # Diffusers checkpoint with cosmos_wm_serving.json (docs/world-models.md).
+  cosmos: ${paths.model_root}/robocasa/cosmos3
+  # A portable GigaWorld-1 checkpoint and the GigaWorld-1 Pro root its frozen
+  # VAE, UMT5 encoder and tokenizer come from.
+  gigaworld: ${paths.model_root}/robocasa/gigaworld
+  gigaworld_assets: ${paths.model_root}/gigaworld-1-pro
+  # The rubric reward model of the windows and rubrics above, and the
+  # current-frame task-success model of reward_model=robocasa_sparse.
+  reward_model: ${paths.model_root}/robocasa/reward_rubric
+  success_reward_model: ${paths.model_root}/robocasa/reward_success
+
+# Real-world Aloha recordings with ARX-X5 arms (LeRobot v3, sources grouped by task).
+realworld:
+  data: ${paths.data_root}/aloha
+  policy: ${paths.model_root}/aloha/policy
+  world_model: ${paths.model_root}/aloha/saros/model.safetensors
+  saros_config: ${paths.model_root}/aloha/saros/saros_config.json
+  vae: ${paths.wan.vae}
+  text_encoder: ${paths.wan.text_encoder}
+  tokenizer: ${paths.wan.tokenizer}
+  urdf: ${paths.model_root}/aloha/ARX-X5.urdf
+  reward_model: ${paths.model_root}/aloha/reward_success
+  cosmos: ${paths.model_root}/aloha/cosmos3
+  gigaworld: ${paths.model_root}/aloha/gigaworld
+  # The vision-only rubric reward: windows and rubrics over the recordings
+  # and the reward model trained on them.
+  windows: ${paths.data_root}/aloha/rubric/windows.json
+  rubrics: ${paths.data_root}/aloha/rubric/rubrics.json
+  rubric_reward_model: ${paths.model_root}/aloha/reward_rubric
+
+# RoboDojo ARX-X5 expert and rollout episodes (LeRobot v3, train split).
+robodojo:
+  data: ${paths.data_root}/robodojo/training
+  policy: ${paths.model_root}/robodojo/policy
+  world_model: ${paths.model_root}/robodojo/saros/model.safetensors
+  saros_config: ${paths.model_root}/robodojo/saros/saros_config.json
+  urdf: ${paths.model_root}/robodojo/ARX-X5.urdf
+  cosmos: ${paths.model_root}/robodojo/cosmos3
+  gigaworld: ${paths.model_root}/robodojo/gigaworld
+  reward_model: ${paths.model_root}/robodojo/reward_success
+  # The vision-only rubric reward: windows and rubrics over the episodes and
+  # the reward model trained on them.
+  windows: ${paths.data_root}/robodojo/rubric/windows.json
+  rubrics: ${paths.data_root}/robodojo/rubric/rubrics.json
+  rubric_reward_model: ${paths.model_root}/robodojo/reward_rubric
+
+# BAJIE (one right arm on a mobile base with a lift and a pitching head
+# camera): LeRobot v3 recordings, one dataset directory per task.
+bajie:
+  data: ${paths.data_root}/bajie/recordings
+  policy: ${paths.model_root}/bajie/policy
+  # A Saros checkpoint whose sidecar has the bajie embodiment.
+  world_model: ${paths.model_root}/bajie/saros/model.safetensors
+  saros_config: ${paths.model_root}/bajie/saros/saros_config.json
+  urdf: ${paths.model_root}/bajie/BAJIE.urdf
+  reward_model: ${paths.model_root}/bajie/reward_success
+  # The vision-only rubric reward: windows and rubrics over the recordings
+  # and the reward model trained on them.
+  windows: ${paths.data_root}/bajie/rubric/windows.json
+  rubrics: ${paths.data_root}/bajie/rubric/rubrics.json
+  rubric_reward_model: ${paths.model_root}/bajie/reward_rubric
+
+# Unitree G1-D with Dex1 grippers. Both WMs use the same URDF.
+unitree:
+  data: ${paths.data_root}/unitree
+  policy: ${paths.model_root}/unitree/policy
+  world_model: ${paths.model_root}/unitree/saros/model.safetensors
+  saros_config: ${paths.model_root}/unitree/saros/saros_config.json
+  urdf: ${paths.model_root}/unitree/Unitree-G1-D.urdf
+  cosmos: ${paths.model_root}/unitree/cosmos3
+  reward_model: ${paths.model_root}/unitree/reward_success
+  windows: ${paths.data_root}/unitree/rubric/windows.json
+  rubrics: ${paths.data_root}/unitree/rubric/rubrics.json
+  rubric_reward_model: ${paths.model_root}/unitree/reward_rubric
+
+# Shared checkpoints for Aloha and BAJIE. The world model's sidecar names both embodiments; each
+# reward model scores both embodiments' protocols.
+aloha_bajie:
+  world_model: ${paths.model_root}/aloha_bajie/saros/model.safetensors
+  saros_config: ${paths.model_root}/aloha_bajie/saros/saros_config.json
+  # Both embodiments must point to the same policy checkpoint.
+  policy: ${paths.bajie.policy}
+  reward_model: ${paths.model_root}/aloha_bajie/reward_success
+  rubric_reward_model: ${paths.model_root}/aloha_bajie/reward_rubric
+
+# Default backbone for the distributional critic (Qwen3.5-0.8B).
+critic: ${paths.model_root}/qwen3.5-0.8b

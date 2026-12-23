@@ -1,0 +1,61 @@
+# Hooks run on staged files only. Do not run `pre-commit run --all-files`: the
+# ruff hook fixes, and across this tree that buries a real change under a
+# repository-wide rewrite. CI checks the whole tree read-only instead.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Must match RUFF_VERSION in .github/workflows/ci.yml. The two drifted
+    # before (hook v0.14.3 against a 0.16.4 gate), which lets a commit pass the
+    # hook and fail CI for a rule the hook did not have.
+    # tests/test_repo_tooling.py fails if they disagree.
+    rev: "v0.16.4"
+    hooks:
+      - id: ruff
+        # No --preview. Preview rules are unstable and are not in the `select`
+        # set CI enforces, so with --fix they rewrote files for rules nothing
+        # checks -- that is what turned one --all-files run into 99 changed
+        # files. --fix on your own staged files is the point of the hook.
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      # These parse rather than reformat, so they cannot rewrite the tree.
+      - id: check-yaml
+        # configs/ is Hydra: `defaults:` lists and interpolations are valid YAML,
+        # but multi-document files are not expected here.
+        files: ^(configs/|\.github/|\.pre-commit-config\.yaml$)
+      - id: check-json
+        # tests/data/license_manifest.json is generated; a hand-edit that breaks
+        # the JSON currently only surfaces as a test collection error.
+        files: \.json$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        # Model checkpoints belong in assets/, never in git.
+        args: ["--maxkb=512"]
+      - id: check-case-conflict
+
+  - repo: local
+    hooks:
+      - id: check-missing-init
+        name: every package directory has __init__.py
+        entry: python tools/check_missing_init.py
+        language: system
+        pass_filenames: false
+        files: ^rehearsal/.*\.py$
+
+      - id: affected-tests
+        name: run the tests affected by these changes
+        entry: scripts/run_affected_tests.sh
+        language: system
+        pass_filenames: true
+        # Only on push: a commit should stay fast, but pushing a branch that
+        # fails its own affected tests wastes a CI cycle.
+        stages: [pre-push]
+        files: \.(py|ya?ml|sh|toml)$
+
+  - repo: https://github.com/commit-check/commit-check
+    rev: "v0.10.2"
+    hooks: # support hooks
+    -   id: check-message  # requires commit-msg hook
+    -   id: check-commit-signoff

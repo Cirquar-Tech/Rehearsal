@@ -1,0 +1,253 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same branch supersedes the old run. Nothing here is a
+# deployment, so cancelling saves runner minutes with no loss.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Single source of truth for the ruff version. .pre-commit-config.yaml pins the
+  # same one, and tests/repo/test_repo_tooling.py fails if the two ever drift -- a
+  # skew means the hook and the gate disagree about what passes.
+  RUFF_VERSION: "0.16.4"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff only
+        # Linting needs no torch, so skip the multi-gigabyte runtime install.
+        run: python -m pip install "ruff==${RUFF_VERSION}"
+      - name: Ruff (pyflakes + import order, whole tree)
+        # F catches undefined names, unused imports, and the broken references a
+        # dead-code removal leaves behind. This runs over everything, with no
+        # per-path allowlist.
+        run: ruff check --select F,I rehearsal tests tools scripts
+      - name: Ruff format check
+        run: ruff format --check rehearsal tests tools
+      - name: Shell syntax
+        run: bash -n train.sh scripts/*.sh
+      - name: Every package directory has __init__.py
+        # Pure stdlib, so it belongs in the cheap job. This check existed as
+        # tests/check_missing_init.py for a long time and was wired into nothing.
+        run: python tools/check_missing_init.py
+      - name: Test selection map covers every test module
+        # Fails if a test module is unreachable from every source path, which
+        # would make it silently never run under selection.
+        run: python tools/affected_tests.py --verify
+
+  cpu-tests:
+    runs-on: ubuntu-latest
+    env:
+      # No GPU runs here: one causal-conv1d target is enough to build and
+      # import it. Part of the wheel cache key below.
+      REHEARSAL_TORCH_CUDA_ARCH_LIST: "8.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # affected-tests needs the merge base to diff against.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Free disk space for the CUDA wheels
+        # The runtime is the real one (CUDA torch, SGLang, OpenPI with JAX):
+        # about 15 GB installed, plus the wheels pip downloads to install it.
+        # Removing only dotnet, Android, GHC and CodeQL left 31 GB, which ran
+        # out during the install. The toolchains removed here are unused; the
+        # Python that setup-python selected stays in /opt/hostedtoolcache/Python.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /usr/local/share/boost \
+            /usr/local/share/powershell /usr/local/share/chromium \
+            /usr/local/lib/node_modules /usr/lib/jvm /usr/lib/google-cloud-sdk \
+            /opt/microsoft /opt/google /opt/az /opt/pipx \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go \
+            /opt/hostedtoolcache/node /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/Java_*
+          sudo docker image prune --all --force > /dev/null
+          df -h /
+      - name: OpenGL runtime (the pinned OpenCV loads GLVND)
+        # A hosted runner is a VM with no libEGL at all, so libegl1 is needed
+        # too. In a container the runtime usually injects libEGL.so.1 instead.
+        run: sudo apt-get update && sudo apt-get install -y libglvnd0 libglx0 libopengl0 libegl1
+      - name: CUDA 13.0 toolkit (causal-conv1d build; SGLang compiles kernels)
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update
+          sudo apt-get install -y cuda-nvcc-13-0 cuda-cudart-dev-13-0 cuda-cccl-13-0
+          echo "REHEARSAL_CUDA_HOME=/usr/local/cuda-13.0" >> "$GITHUB_ENV"
+      - name: causal-conv1d wheel cache key
+        # Key the cache by release filename and build environment. The installer
+        # also compares the full source URL before reusing a wheel.
+        id: causal-conv1d-key
+        run: |
+          sdist=$(sed -n 's|^readonly CAUSAL_CONV1D_SDIST=".*/\([^/"]*\)"$|\1|p' scripts/install.sh)
+          torch=$(sed -n 's/^torch==//p' requirements/runtime.constraints)
+          cuda=$("${REHEARSAL_CUDA_HOME}/bin/nvcc" --version | sed -n 's/.*release \([0-9.]*\),.*/\1/p')
+          python=$(python -c 'import sys; print(f"cp{sys.version_info[0]}{sys.version_info[1]}")')
+          [ -n "${sdist}" ] && [ -n "${torch}" ] && [ -n "${cuda}" ]
+          echo "key=causal-conv1d-${RUNNER_OS}-${python}-torch${torch}-cuda${cuda}-arch${REHEARSAL_TORCH_CUDA_ARCH_LIST}-${sdist}" >> "${GITHUB_OUTPUT}"
+      - name: Restore the causal-conv1d wheel
+        # Building it takes 25-40 minutes on this runner; everything else in
+        # the install takes about 7.
+        id: causal-conv1d-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/causal-conv1d
+          key: ${{ steps.causal-conv1d-key.outputs.key }}
+      - name: Install the runtime
+        # The supported install, not `pip install -e .`: OpenPI is built from
+        # its pinned source plus our metadata patch, and the installer
+        # validates the result. Only the primary index is used here.
+        env:
+          REHEARSAL_PIP_EXTRA_INDEX_URL: ""
+          REHEARSAL_PYTHON311: python
+          # The runner has 2 cores and 7 GB of memory.
+          MAX_JOBS: "2"
+          REHEARSAL_CAUSAL_CONV1D_WHEEL_DIR: ${{ runner.temp }}/causal-conv1d
+          # No pip cache: the wheels exceed both the free disk next to the
+          # runtime and the repository's 10 GB Actions cache, and restoring
+          # them is no faster than downloading them from PyPI.
+          PIP_NO_CACHE_DIR: "1"
+        run: |
+          bash scripts/install.sh --venv .venv
+          .venv/bin/python -m pip install -r requirements/dev.in
+          df -h /
+      - name: Save the causal-conv1d wheel
+        # Saved right after the install, so a later test failure still keeps
+        # the build. On a cold cache both jobs build it and one save wins.
+        if: steps.causal-conv1d-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/causal-conv1d
+          key: ${{ steps.causal-conv1d-key.outputs.key }}
+
+      - name: Affected tests (fast feedback)
+        # Runs first purely so an obvious break surfaces in seconds instead of
+        # after the whole suite. It is NOT the gate: the full run below is, and
+        # this step cannot reduce what gets checked.
+        if: github.event_name == 'pull_request'
+        run: |
+          set -uo pipefail
+          selected=$(.venv/bin/python tools/affected_tests.py \
+            --changed-from "origin/${{ github.base_ref }}" \
+            --format pytest --explain)
+          if [ -z "${selected}" ]; then
+            echo "No test module is affected by these paths."
+            exit 0
+          fi
+          # shellcheck disable=SC2086
+          .venv/bin/python -m pytest -q -m "not ray" ${selected}
+
+      - name: Full CPU test suite
+        # Everything except the modules marked `ray`; see tests/pytest.ini. This
+        # is the whole suite, not a hand-picked subset -- a subset is how the
+        # rlinf import in the old world-model submodule survived despite having a
+        # test that reproduced it. The step above narrows *latency*, never
+        # coverage.
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+        run: .venv/bin/python -m pytest -q -m "not ray" tests/
+
+  ray-tests:
+    runs-on: ubuntu-latest
+    env:
+      # No GPU runs here: one causal-conv1d target is enough to build and
+      # import it. Part of the wheel cache key below.
+      REHEARSAL_TORCH_CUDA_ARCH_LIST: "8.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Free disk space for the CUDA wheels
+        # The runtime is the real one (CUDA torch, SGLang, OpenPI with JAX):
+        # about 15 GB installed, plus the wheels pip downloads to install it.
+        # Removing only dotnet, Android, GHC and CodeQL left 31 GB, which ran
+        # out during the install. The toolchains removed here are unused; the
+        # Python that setup-python selected stays in /opt/hostedtoolcache/Python.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /usr/local/share/boost \
+            /usr/local/share/powershell /usr/local/share/chromium \
+            /usr/local/lib/node_modules /usr/lib/jvm /usr/lib/google-cloud-sdk \
+            /opt/microsoft /opt/google /opt/az /opt/pipx \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go \
+            /opt/hostedtoolcache/node /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/Java_*
+          sudo docker image prune --all --force > /dev/null
+          df -h /
+      - name: OpenGL runtime (the pinned OpenCV loads GLVND)
+        # A hosted runner is a VM with no libEGL at all, so libegl1 is needed
+        # too. In a container the runtime usually injects libEGL.so.1 instead.
+        run: sudo apt-get update && sudo apt-get install -y libglvnd0 libglx0 libopengl0 libegl1
+      - name: CUDA 13.0 toolkit (causal-conv1d build; SGLang compiles kernels)
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update
+          sudo apt-get install -y cuda-nvcc-13-0 cuda-cudart-dev-13-0 cuda-cccl-13-0
+          echo "REHEARSAL_CUDA_HOME=/usr/local/cuda-13.0" >> "$GITHUB_ENV"
+      - name: causal-conv1d wheel cache key
+        # Key the cache by release filename and build environment. The installer
+        # also compares the full source URL before reusing a wheel.
+        id: causal-conv1d-key
+        run: |
+          sdist=$(sed -n 's|^readonly CAUSAL_CONV1D_SDIST=".*/\([^/"]*\)"$|\1|p' scripts/install.sh)
+          torch=$(sed -n 's/^torch==//p' requirements/runtime.constraints)
+          cuda=$("${REHEARSAL_CUDA_HOME}/bin/nvcc" --version | sed -n 's/.*release \([0-9.]*\),.*/\1/p')
+          python=$(python -c 'import sys; print(f"cp{sys.version_info[0]}{sys.version_info[1]}")')
+          [ -n "${sdist}" ] && [ -n "${torch}" ] && [ -n "${cuda}" ]
+          echo "key=causal-conv1d-${RUNNER_OS}-${python}-torch${torch}-cuda${cuda}-arch${REHEARSAL_TORCH_CUDA_ARCH_LIST}-${sdist}" >> "${GITHUB_OUTPUT}"
+      - name: Restore the causal-conv1d wheel
+        # Building it takes 25-40 minutes on this runner; everything else in
+        # the install takes about 7.
+        id: causal-conv1d-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/causal-conv1d
+          key: ${{ steps.causal-conv1d-key.outputs.key }}
+      - name: Install the runtime
+        # The supported install, not `pip install -e .`: OpenPI is built from
+        # its pinned source plus our metadata patch, and the installer
+        # validates the result. Only the primary index is used here.
+        env:
+          REHEARSAL_PIP_EXTRA_INDEX_URL: ""
+          REHEARSAL_PYTHON311: python
+          # The runner has 2 cores and 7 GB of memory.
+          MAX_JOBS: "2"
+          REHEARSAL_CAUSAL_CONV1D_WHEEL_DIR: ${{ runner.temp }}/causal-conv1d
+          # No pip cache: the wheels exceed both the free disk next to the
+          # runtime and the repository's 10 GB Actions cache, and restoring
+          # them is no faster than downloading them from PyPI.
+          PIP_NO_CACHE_DIR: "1"
+        run: |
+          bash scripts/install.sh --venv .venv
+          .venv/bin/python -m pip install -r requirements/dev.in
+          df -h /
+      - name: Save the causal-conv1d wheel
+        # Saved right after the install, so a later test failure still keeps
+        # the build. On a cold cache both jobs build it and one save wins.
+        if: steps.causal-conv1d-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/causal-conv1d
+          key: ${{ steps.causal-conv1d-key.outputs.key }}
+      - name: Ray cluster tests, one module per interpreter and cluster
+        env:
+          RAY_DEDUP_LOGS: "0"
+        run: bash scripts/run_ray_tests.sh

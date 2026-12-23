@@ -1,0 +1,48 @@
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Teaching example. Use a checkpoint that can return one JSON rating.
+type: rubric
+
+prompt:
+  system: Evaluate the robot's progress using the images in time order.
+  user: |
+    Task: {instruction}
+    Goal: {goal}
+    Rubric: {rubric}
+
+    Rate progress toward the goal:
+    0 = no progress, 1 = partial progress, 2 = goal achieved.
+    {answer_schema}
+  rubric_fields: [items]
+  images: after_text
+
+images:
+  cameras: [cam_high, cam_left_wrist, cam_right_wrist]
+  layout: side_by_side
+  size: [192, 256]
+
+window:
+  observations: 40
+
+answer:
+  kinds:
+    hard: [0, 1]
+    soft: [0, 1]
+  format: rating
+  rating: {min: 0, max: 2}
+  reasoning: {style: none}
+
+aggregation:
+  method: rating

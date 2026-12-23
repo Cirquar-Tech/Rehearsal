@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use Rehearsal in your research, please cite our paper."
+type: software
+title: "Rehearsal"
+abstract: "A scalable world model-based reinforcement learning framework for VLA policies."
+authors:
+  - given-names: Haoxiang
+    family-names: Ren
+  - given-names: Yifei
+    family-names: Sheng
+  - given-names: Haoxin
+    family-names: Lin
+repository-code: "https://github.com/Cirquar-Tech/Rehearsal"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "Rehearsal: Scalable World Model-Based Reinforcement Learning for Embodied Intelligence"
+  authors:
+    - given-names: Haoxiang
+      family-names: Ren
+    - given-names: Yifei
+      family-names: Sheng
+    - given-names: Haonan
+      family-names: Wang
+    - given-names: Runjie
+      family-names: Xu
+    - given-names: Nan
+      family-names: Tang
+    - given-names: Botao
+      family-names: Zhang
+    - given-names: Junyin
+      family-names: Ye
+    - given-names: Xiang
+      family-names: Yang
+    - given-names: Suyao
+      family-names: Shou
+    - given-names: Ning
+      family-names: Lv
+    - given-names: Yirui
+      family-names: Chen
+    - given-names: Bowen
+      family-names: Lu
+    - given-names: Kaiqiang
+      family-names: Tang
+    - given-names: Fan-Ming
+      family-names: Luo
+    - given-names: Haoxin
+      family-names: Lin
+    - given-names: Yang
+      family-names: Yu
+  journal: "arXiv preprint arXiv:2612.34257"
+  year: 2026
+  doi: "10.48550/arXiv.2612.34257"
+  url: "https://arxiv.org/abs/2612.34257"

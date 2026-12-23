@@ -1,0 +1,67 @@
+__pycache__
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+PKG-INFO
+build
+dist
+docs/build
+.vscode
+.idea/
+*.DS_Store
+*.log
+*.out
+*.so
+
+# The runtime and machine-local state.
+.venv
+.venv-*/
+var/
+
+# Use the local prefix for private runs and machine-specific paths.
+/examples/**/local*.yaml
+/configs/paths/local*.yaml
+
+# Run outputs, including standalone evaluation manifests and recordings.
+/logs/
+/outputs/
+/results/
+/runs/
+/checkpoints/
+/rollouts/
+/recordings/
+/metrics.jsonl
+/tensorboard/
+events.out.tfevents.*
+wandb/
+
+# Default asset roots (docs/assets.md).
+/data/
+/data_example/
+/rehearsal_example.zip
+/models/
+
+# Credentials must never enter the repository.
+.env
+.env.*
+.netrc
+.git-credentials
+.pypirc
+.npmrc
+.aws/
+.ssh/
+id_rsa
+id_dsa
+id_ecdsa
+id_ecdsa_sk
+id_ed25519
+id_ed25519_sk
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Keep checkpoint-specific reward protocols outside the public tree.
+/configs/reward_model/protocols/*
+!/configs/reward_model/protocols/robodojo_toy.yaml

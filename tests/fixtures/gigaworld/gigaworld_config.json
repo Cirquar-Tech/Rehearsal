@@ -1,0 +1,399 @@
+{
+  "controls": [
+    {
+      "camera_keys": [
+        "observation.images.left",
+        "observation.images.right",
+        "observation.images.wrist"
+      ],
+      "id": 0,
+      "render": {
+        "axis_length": 0.15,
+        "axis_width": 2,
+        "cameras": [
+          {
+            "fovy_degrees": 60.0,
+            "name": "left",
+            "parent": "base",
+            "position": [
+              -0.5,
+              0.35,
+              1.05
+            ],
+            "quaternion_wxyz": [
+              0.55623853,
+              0.29935253,
+              -0.37678665,
+              -0.6775092
+            ]
+          },
+          {
+            "fovy_degrees": 60.0,
+            "name": "right",
+            "parent": "base",
+            "position": [
+              -0.5,
+              -0.35,
+              1.05
+            ],
+            "quaternion_wxyz": [
+              0.6775091886520386,
+              0.3767866790294647,
+              -0.2993525564670563,
+              -0.55623859167099
+            ]
+          },
+          {
+            "fovy_degrees": 75.0,
+            "name": "wrist",
+            "parent": "hand",
+            "position": [
+              0.05,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              0.0,
+              0.707107,
+              0.707107,
+              0.0
+            ]
+          }
+        ],
+        "disc_closed_level": 0.145,
+        "disc_open_level": 0.557,
+        "disc_radius": 0.115,
+        "disc_rgb": [
+          255,
+          125,
+          0
+        ],
+        "dot_radius": 0.021,
+        "flow_depth": 1.5,
+        "flow_saturation": 64.0,
+        "flow_value_max": 0.6,
+        "gains": {
+          "arm_position": 0.251,
+          "arm_rotation": 0.2205,
+          "base_xy": [
+            [
+              0.0274,
+              -0.0003
+            ],
+            [
+              -0.0004,
+              0.0287
+            ]
+          ],
+          "base_yaw": 0.0573
+        },
+        "ray_depth": 0.5,
+        "ray_mask_fraction": 0.2,
+        "size": 256,
+        "supersample": 2,
+        "version": "gigaworld_robocasa_control_v1"
+      }
+    }
+  ],
+  "embodiments": {
+    "capacity": 32,
+    "embodiments": [
+      {
+        "action": {
+          "convention": "Row t is the 12-value OSC controller input executed after observing frame t, in policy order [eef_delta_xyz, eef_delta_rotvec, gripper, base_x_y_yaw_torso, control_mode]. Arm deltas are normalized controller inputs (x0.05 m, x0.5 rad, clipped to +-1 by the controller) relative to the then-current pose; gripper and mode are exactly -1/+1.",
+          "dim": 12,
+          "fields": [
+            {
+              "description": "",
+              "name": "eef_delta_position",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": "osc_input_x0.05m"
+            },
+            {
+              "description": "",
+              "name": "eef_delta_rotation",
+              "rotation": null,
+              "size": 3,
+              "start": 3,
+              "unit": "osc_input_x0.5rad_rotvec"
+            },
+            {
+              "description": "",
+              "name": "gripper",
+              "rotation": null,
+              "size": 1,
+              "start": 6,
+              "unit": "minus1_open_plus1_close"
+            },
+            {
+              "description": "",
+              "name": "base_x_y_yaw_torso",
+              "rotation": null,
+              "size": 4,
+              "start": 7,
+              "unit": "robocasa_native_input"
+            },
+            {
+              "description": "",
+              "name": "control_mode",
+              "rotation": null,
+              "size": 1,
+              "start": 11,
+              "unit": "minus1_arm_plus1_base"
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              0.01,
+              -0.02,
+              0.03,
+              -0.04,
+              0.05,
+              -0.06,
+              0.07,
+              -0.08,
+              0.09,
+              -0.1,
+              0.0,
+              -0.12
+            ],
+            "std": [
+              0.22,
+              0.24,
+              0.26,
+              0.28,
+              0.3,
+              0.32,
+              0.34,
+              0.36,
+              0.38,
+              0.4,
+              1.0,
+              0.44
+            ]
+          },
+          "source": {
+            "action_label_origin": "independently_recorded_commands",
+            "action_semantics": "raw_osc12_controller_input",
+            "adapter": {
+              "feature_key": "action.osc12",
+              "kind": "direct_feature_v1"
+            },
+            "normalization_provenance": {
+              "kind": "synthetic"
+            }
+          }
+        },
+        "chunk_anchor": null,
+        "dataset": "robocasa_osc12",
+        "fps": 20.0,
+        "id": 0,
+        "name": "robocasa_osc12",
+        "state": {
+          "convention": "Observation at frame t: grip-site EEF pose in the robot base frame (position, xyzw quaternion), base pose in the world frame (position, xyzw quaternion), and the two gripper finger positions.",
+          "dim": 16,
+          "fields": [
+            {
+              "description": "",
+              "name": "eef_position_base",
+              "rotation": null,
+              "size": 3,
+              "start": 0,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "eef_orientation_base",
+              "rotation": "quaternion_xyzw",
+              "size": 4,
+              "start": 3,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "base_position_world",
+              "rotation": null,
+              "size": 3,
+              "start": 7,
+              "unit": "meter"
+            },
+            {
+              "description": "",
+              "name": "base_orientation_world",
+              "rotation": "quaternion_xyzw",
+              "size": 4,
+              "start": 10,
+              "unit": "quaternion"
+            },
+            {
+              "description": "",
+              "name": "gripper_qpos",
+              "rotation": null,
+              "size": 2,
+              "start": 14,
+              "unit": "meter"
+            }
+          ],
+          "normalization": {
+            "kind": "meanstd",
+            "mean": [
+              -0.01,
+              0.02,
+              -0.03,
+              0.04,
+              -0.05,
+              0.06,
+              -0.07,
+              0.08,
+              -0.09,
+              0.1,
+              -0.11,
+              0.12,
+              -0.13,
+              0.14,
+              0.0,
+              0.16,
+              -0.17,
+              0.0,
+              -0.19,
+              0.2
+            ],
+            "std": [
+              0.52,
+              0.54,
+              0.56,
+              0.58,
+              0.6,
+              0.62,
+              0.64,
+              0.66,
+              0.68,
+              0.7,
+              0.72,
+              0.74,
+              0.76,
+              0.78,
+              1.0,
+              0.82,
+              0.84,
+              1.0,
+              0.88,
+              0.9
+            ]
+          },
+          "source": {
+            "normalization_provenance": {
+              "kind": "synthetic"
+            },
+            "source_columns": [
+              {
+                "indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15
+                ],
+                "key": "observation.state.native"
+              }
+            ]
+          }
+        },
+        "state_prompt": "State schema robocasa_osc12. Fields in native order: eef_position_base[0:3], meter, ; eef_orientation_base[3:7], quaternion, ; base_position_world[7:10], meter, ; base_orientation_world[10:14], quaternion, ; gripper_qpos[14:16], meter, . State coordinates: Observation at frame t: grip-site EEF pose in the robot base frame (position, xyzw quaternion), base pose in the world frame (position, xyzw quaternion), and the two gripper finger positions.. Command schema robocasa_osc12: Row t is the 12-value OSC controller input executed after observing frame t, in policy order [eef_delta_xyz, eef_delta_rotvec, gripper, base_x_y_yaw_torso, control_mode]. Arm deltas are normalized controller inputs (x0.05 m, x0.5 rad, clipped to +-1 by the controller) relative to the then-current pose; gripper and mode are exactly -1/+1.. Command fields: eef_delta_position[0:3], osc_input_x0.05m; eef_delta_rotation[3:6], osc_input_x0.5rad_rotvec; gripper[6:7], minus1_open_plus1_close; base_x_y_yaw_torso[7:11], robocasa_native_input; control_mode[11:12], minus1_arm_plus1_base. Frame rate: 20 Hz. State values are numeric observations; commands are numeric control inputs.",
+        "timing": "fixed_fps",
+        "visual": {
+          "cameras": [
+            {
+              "camera_key": "observation.images.left",
+              "description": "RoboCasa left external agent-view RGB camera.",
+              "dropout_protected": true
+            },
+            {
+              "camera_key": "observation.images.right",
+              "description": "RoboCasa right external agent-view RGB camera.",
+              "dropout_protected": false
+            },
+            {
+              "camera_key": "observation.images.wrist",
+              "description": "RoboCasa right wrist-mounted RGB camera.",
+              "dropout_protected": false
+            }
+          ],
+          "per_view_resize": [
+            256,
+            256
+          ],
+          "source_resolution": [
+            256,
+            256
+          ],
+          "training_resolution_buckets": []
+        }
+      }
+    ],
+    "max_action_dim": 64,
+    "max_state_dim": 64
+  },
+  "model": {
+    "state_stream": {
+      "max_embodiments": 32,
+      "max_state_dim": 64,
+      "time_fourier_dim": 32,
+      "time_max_frequency": 1024.0,
+      "time_min_frequency": 1.0
+    },
+    "text_encoder": {
+      "name": "umt5-xxl (GigaWorld-1 text_encoder/, tokenizer/)"
+    },
+    "transformer": {
+      "attention_head_dim": 128,
+      "eps": 1e-06,
+      "ffn_dim": 14336,
+      "freq_dim": 256,
+      "in_channels": 148,
+      "memory_channels": 48,
+      "num_attention_heads": 24,
+      "num_layers": 30,
+      "out_channels": 48,
+      "patch_size": [
+        1,
+        2,
+        2
+      ],
+      "rope_dim": [
+        44,
+        42,
+        42
+      ],
+      "rope_theta": 10000.0,
+      "text_dim": 4096
+    },
+    "vae": {
+      "name": "Wan2.2_VAE (GigaWorld-1 diffusers vae/)"
+    }
+  },
+  "temporal": {
+    "condition_states": 5,
+    "fps": 20.0,
+    "max_text_tokens": 226,
+    "memory_long": 16,
+    "memory_mid": 2,
+    "memory_short": 1,
+    "prediction_frames": 20
+  },
+  "version": 1
+}

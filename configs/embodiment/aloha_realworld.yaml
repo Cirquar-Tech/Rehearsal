@@ -1,0 +1,64 @@
+# @package _global_
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Real-world Aloha (ARX-X5 slave arms), joint14 policy and LeRobot v3 recordings.
+offline_data:
+  root: ${paths.realworld.data}
+  tasks: ???
+  # Map each task to its sources, each with directory and expected_episodes.
+  task_sources: ???
+  # Sample a task, then an eligible anchor across its sources.
+  # Source directory + episode_index remain part of the episode identity.
+  # sampling=windows reads windows_path, keyed by <directory>/<episode_index>.
+  sampling: uniform_anchors
+  # The context source's episode horizon, per ORIGINAL episode, not the
+  # maximum failure length of its task: task_success=true -> no episode time
+  # limit; task_success=false -> that episode's recorded length. Elapsed time
+  # starts at the original anchor row and advances with rollout: with
+  # anchor=100 and failed length=700, 600 source-relative steps remain.
+  # Observations keep native RGB; each model resizes its own copies.
+  native_view_size: [480, 640]
+  history_image_size: ${world_model_env.model.image_size}
+
+world_model_env:
+  model:
+    image_size: [240, 320]
+
+env:
+  train:
+    env_type: realworld
+    # Do not fall back to a task-wide or branch-wide episode cap.
+    max_episode_steps: 0
+
+actor:
+  model:
+    model_path: ${paths.realworld.policy}
+    action_dim: 14
+    openpi:
+      # OpenPI input -> camera; each is resize-with-padded to 224x224.
+      cameras:
+        observation/image: head
+        observation/wrist_image: left_wrist
+        observation/extra_view_image: right_wrist
+      image_resolution: [224, 224]
+    # The critic chooses its own cameras and image size.
+    critic:
+      views:
+        head: Head camera
+        left_wrist: Left wrist camera
+        right_wrist: Right wrist camera
+      image_size: [240, 320]
+      # Normalized joint14 (qpos) appended to the critic features.
+      state_dim: 14

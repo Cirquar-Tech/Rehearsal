@@ -1,0 +1,37 @@
+# @package world_model_env.model
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+defaults:
+  - saros_20
+  - _self_
+
+embodiment: unitree_g1d_dex1
+domain: unitree_g1d_dex1
+init_checkpoint: ${paths.unitree.world_model}
+saros_config_path: ${paths.unitree.saros_config}
+unitree_urdf_path: ${paths.unitree.urdf}
+view_metadata:
+  - camera_key: observation.images.head_left
+    description: Left head workspace camera.
+    dropout_protected: true
+  - camera_key: observation.images.head_right
+    description: Right head workspace camera.
+    dropout_protected: false
+  - camera_key: observation.images.wrist_left
+    description: Left wrist camera.
+    dropout_protected: false
+  - camera_key: observation.images.wrist_right
+    description: Right wrist camera.
+    dropout_protected: false

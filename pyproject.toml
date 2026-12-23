@@ -1,0 +1,115 @@
+[build-system]
+requires = ["setuptools>=69.5.1,<75.9", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rehearsal"
+# Keep in lockstep with rehearsal/version.py. tests/repo/test_package_version.py
+# fails if they drift.
+version = "0.1.0"
+authors = [
+    { name = "Haoxiang Ren" },
+    { name = "Yifei Sheng" },
+    { name = "Yichen Li" },
+    { name = "Haoxin Lin" },
+]
+description = "A scalable world model-based reinforcement learning framework for VLA policies"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.11,<3.12"
+license = { file = "LICENSE" }
+keywords = [
+    "model-based-reinforcement-learning",
+    "world-model",
+    "vision-language-action",
+    "offline-reinforcement-learning",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "accelerate",
+    "einops",
+    "gym",
+    "hydra-core==1.3.2",
+    "gymnasium",
+    "h5py",
+    "imageio[ffmpeg]",
+    # Exact versions per runtime: NumPy 2.2.6 / pyarrow 26.0.0 (Wan) and
+    # 1.26.4 / 20.0.0 (Cosmos), in the runtime constraints.
+    "numpy>=1.26.4",
+    "omegaconf==2.3.0",
+    "pyarrow>=20.0.0",
+    "ray[default]==2.55.0",
+    # Asynchronous inference transport and the WM HTTP server.
+    "aiohttp",
+    "safetensors",
+    "scipy",
+    "tensorboard",
+    "wandb==0.19.11",
+    # Exact runtime versions live in requirements/runtime.in (Wan runtime,
+    # torch 2.14 with SGLang) and requirements/cosmos/runtime.in (Cosmos
+    # runtime, torch 2.10); the supported install is
+    # scripts/install.sh --runtime.
+    "torch",
+    "torchvision",
+    "transformers==5.19.0",
+    "pyyaml",
+]
+
+[project.urls]
+Homepage = "https://github.com/Cirquar-Tech/Rehearsal"
+Repository = "https://github.com/Cirquar-Tech/Rehearsal"
+"Bug Report" = "https://github.com/Cirquar-Tech/Rehearsal/issues"
+
+[project.optional-dependencies]
+dev = [
+    "matplotlib==3.10.8",
+    "pre-commit",
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+rehearsal-train = "rehearsal.cli.train:main"
+
+[tool.setuptools]
+include-package-data = true
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "licenses/*"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rehearsal*"]
+# Namespace discovery walks every directory under `where` and follows symlinks.
+# An excluded prefix is never entered, so the local state under var/ (machine
+# configuration, caches) stays out of the walk.
+exclude = ["tests*", "docs*", "var*"]
+
+[tool.setuptools.package-data]
+# Data files that ship inside the package.
+rehearsal = ["**/*.yaml", "**/*.yml", "**/*.json"]
+
+[tool.ruff]
+line-length = 88
+indent-width = 4
+target-version = "py311"
+
+[tool.ruff.lint]
+isort = { known-first-party = ["rehearsal"] }
+select = ["C", "E", "F", "I", "W", "UP", "RUF"]
+ignore = ["C901", "E501", "E741"]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**.py" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

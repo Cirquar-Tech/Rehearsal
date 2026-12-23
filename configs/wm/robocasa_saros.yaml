@@ -1,0 +1,36 @@
+# @package world_model_env.model
+# Copyright 2026 Cirquar Technologies
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+defaults:
+  - saros
+  - _self_
+
+embodiment: robocasa_native_v1
+# Executed OSC12: gripper/mode become -1 below 0.5 and +1 otherwise, as
+# RoboCasa's gym wrapper sends them; the adapter accumulates arm inputs.
+domain: robocasa_panda_omron
+init_checkpoint: ${paths.robocasa.world_model}
+saros_config_path: ${paths.robocasa.saros_config}
+vae_path: ${paths.robocasa.vae}
+view_metadata:
+  - camera_key: observation.images.left
+    description: RoboCasa left external agent-view RGB camera.
+    dropout_protected: true
+  - camera_key: observation.images.right
+    description: RoboCasa right external agent-view RGB camera.
+    dropout_protected: false
+  - camera_key: observation.images.wrist
+    description: RoboCasa right wrist-mounted RGB camera.
+    dropout_protected: false

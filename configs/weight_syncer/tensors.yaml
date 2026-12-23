@@ -1,0 +1,4 @@
+type: tensors
+tensors:
+  # Bytes sent through Ray per round.
+  bucket_size: 536870912 # 512 MiB
